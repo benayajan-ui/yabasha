@@ -1,5 +1,5 @@
 // Network first for the page itself, cache first for hashed assets, so updates arrive and the game still opens offline.
-const C = 'yabasha-v3';
+const C = 'yabasha-v4';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(async c => { const h = await (await fetch('./', { cache: 'no-store' })).text(); await c.put('./', new Response(h, { headers: { 'content-type': 'text/html' } })); const l = await fetch('./files.json').then(r => r.json()).catch(() => []); await c.addAll(l); })); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('yabasha-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return; if (e.request.mode === 'navigate') { e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(C).then(c => c.put('./', k)); } return r; }).catch(() => caches.match('./'))); return; } e.respondWith(caches.match(e.request).then(m => m || fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(C).then(c => c.put(e.request, k)); } return r; }))); });
